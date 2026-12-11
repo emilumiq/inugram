@@ -499,3 +499,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - widget images: hostile PNG chunk lengths no longer crash or hang the app, and deflate bombs are capped at the declared image size
 - zalgo capped at 2 combining marks per character in messages and captions, like desktop (stock stripped every accent from messages over 200 chars and left captions uncapped)
 - unsent messages no longer bunch up next to an older message you jump to (e.g. from search) and make the chat skip the history between them when scrolling down
+- crash deleting a forum topic that had already fallen out of the topics cache (stock read the cached topic's title without a null check, both in the tab menu and in the topics list)
+- crash when exactly one new message was loaded at the top of a chat that has rows above the message list (stock compared it with the nonexistent previous row and indexed -1)
+- All Chats folder tab indicator jumping back and forth when a notification arrived while the tabs overflowed (the counter update measured the tab with the long title, the next layout shortened it again, and the indicator kept flipping between the two widths)

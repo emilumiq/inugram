@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: emilumiq <emilumiq@gmail.com>
+Date: Fri, 11 Dec 2026 08:23:32 +0200
+Subject: fix crash when the first inserted message row has no previous message to compare with
+
+---
+ TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -40855,7 +40855,7 @@ public class ChatActivity extends BaseFragment implements
+             updateRowsInternal();
+             if (positionStart == 1 && itemCount > 0) {
+                 int lastPosition = positionStart + itemCount;
+-                if (lastPosition >= messagesStartRow && lastPosition < messagesEndRow) {
++                if (lastPosition > messagesStartRow && lastPosition < messagesEndRow) {
+                     MessageObject m1 = messages.get(lastPosition - messagesStartRow);
+                     MessageObject m2 = messages.get(lastPosition - messagesStartRow - 1);
+                     if (currentChat != null && m1.getFromChatId() == m2.getFromChatId() || currentUser != null && m1.isOutOwner() == m2.isOutOwner()) {

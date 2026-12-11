@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: emilumiq <emilumiq@gmail.com>
+Date: Fri, 11 Dec 2026 08:23:21 +0200
+Subject: fix crash deleting a topic that fell out of the topics cache
+
+---
+ .../main/java/org/telegram/ui/Components/TopicsTabsView.java    | 2 +-
+ TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TopicsTabsView.java
+@@ -2235,7 +2235,7 @@ public class TopicsTabsView extends FrameLayout implements NotificationCenter.No
+         final long currentTopic = currentTopicId;
+         if (selectedTopics.size() == 1) {
+             TLRPC.TL_forumTopic topic = MessagesController.getInstance(currentAccount).getTopicsController().findTopic(-dialogId, topicsToRemove.get(0));
+-            builder.setMessage(formatString(R.string.DeleteSelectedTopic, topic.title));
++            builder.setMessage(topic != null ? formatString(R.string.DeleteSelectedTopic, topic.title) : getString(R.string.DeleteSelectedTopics));
+         } else {
+             builder.setMessage(getString(R.string.DeleteSelectedTopics));
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+@@ -1894,7 +1894,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+         ArrayList<Integer> topicsToRemove = new ArrayList<>(selectedTopics);
+         if (selectedTopics.size() == 1) {
+             TLRPC.TL_forumTopic topic = topicsController.findTopic(chatId, topicsToRemove.get(0));
+-            builder.setMessage(LocaleController.formatString(R.string.DeleteSelectedTopic, topic.title));
++            builder.setMessage(topic != null ? LocaleController.formatString(R.string.DeleteSelectedTopic, topic.title) : getString(R.string.DeleteSelectedTopics));
+         } else {
+             builder.setMessage(getString(R.string.DeleteSelectedTopics));
+         }

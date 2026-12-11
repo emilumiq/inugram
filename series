@@ -493,3 +493,6 @@ bugfix/photo-paint-quality.patch
 bugfix/emoji-suggestion-icons.patch
 bugfix/about-ripple-origin.patch
 bugfix/scheduled-overwrites-history.patch
+bugfix/topic-delete-npe.patch
+bugfix/chat-inserted-range-index.patch
+bugfix/folder-tab-indicator-jitter.patch

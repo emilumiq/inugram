@@ -1,0 +1,90 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: emilumiq <emilumiq@gmail.com>
+Date: Fri, 11 Dec 2026 08:23:56 +0200
+Subject: fix folder tab indicator jumping on unread counter change
+
+---
+ .../ui/Components/FilterTabsView.java         | 38 +++++++++++--------
+ 1 file changed, 22 insertions(+), 16 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
+@@ -840,6 +840,7 @@ public class FilterTabsView extends FrameLayout {
+     private int currentPosition;
+     private int selectedTabId = -1;
+     private int allTabsWidth;
++    private int inu_lastWidth;
+ 
+     private int additionalTabWidth;
+     private int extraTabWidth;
+@@ -1766,6 +1767,7 @@ public class FilterTabsView extends FrameLayout {
+     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+         if (!tabs.isEmpty()) {
+             final int width = MeasureSpec.getSize(widthMeasureSpec) - listViewPaddingH * 2;
++            inu_lastWidth = width;
+             Tab firstTab = findDefaultTab();
+             if (firstTab != null) {
+                 firstTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
+@@ -1943,6 +1945,24 @@ public class FilterTabsView extends FrameLayout {
+         }
+     }
+ 
++    private void inu_updateAllTabsWidth() {
++        allTabsWidth = 0;
++        final Tab defaultTab = findDefaultTab();
++        if (defaultTab != null) {
++            defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
++        }
++        for (int b = 0, N = tabs.size(); b < N; b++) {
++            allTabsWidth += tabs.get(b).getWidth(true) + dp(FolderHelper.getTabPadding(inu_displayMode()));
++        }
++        if (defaultTab != null && inu_lastWidth > 0 && allTabsWidth > inu_lastWidth) {
++            // onMeasure shortens the default tab when the tabs overflow; restore that
++            // title (and its measured width) now so rebinding the tab does not flip
++            // between the long and short widths on every counter update
++            defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChatsShort), null, false);
++            defaultTab.getWidth(false);
++        }
++    }
++
+     public void checkTabsCounter() {
+         boolean changed = false;
+         for (int a = 0, N = tabs.size(); a < N; a++) {
+@@ -1956,14 +1976,7 @@ public class FilterTabsView extends FrameLayout {
+             if (oldWidth != width || invalidated) {
+                 invalidated = true;
+                 requestLayout();
+-                allTabsWidth = 0;
+-                final FilterTabsView.Tab defaultTab = findDefaultTab();
+-                if (defaultTab != null) {
+-                    defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
+-                }
+-                for (int b = 0; b < N; b++) {
+-                    allTabsWidth += tabs.get(b).getWidth(true) + dp(FolderHelper.getTabPadding(inu_displayMode()));
+-                }
++                inu_updateAllTabsWidth();
+                 break;
+             }
+         }
+@@ -1988,18 +2001,11 @@ public class FilterTabsView extends FrameLayout {
+         if (oldWidth != width || invalidated) {
+             invalidated = true;
+             requestLayout();
++            inu_updateAllTabsWidth();
+             listView.setItemAnimator(itemAnimator);
+             if (adapter != null) {
+                 adapter.notifyDataSetChanged();
+             }
+-            allTabsWidth = 0;
+-            final FilterTabsView.Tab defaultTab = findDefaultTab();
+-            if (defaultTab != null) {
+-                defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
+-            }
+-            for (int b = 0, N = tabs.size(); b < N; b++) {
+-                allTabsWidth += tabs.get(b).getWidth(true) + dp(FolderHelper.getTabPadding(inu_displayMode()));
+-            }
+         }
+     }
+ 
